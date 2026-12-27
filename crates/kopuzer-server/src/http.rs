@@ -32,6 +32,7 @@ pub fn router(state: AppState) -> Router {
         .route("/readyz", get(readyz))
         .route("/metrics", get(metrics))
         .route("/oauth/oidc", get(oidc_info))
+        .route("/auth/signup", get(signup_info))
         .route("/oauth/{provider}/callback", get(oauth_callback_get))
         .route("/oauth/{provider}/callback", post(oauth_callback_post))
         .route("/recap/{file}", get(recap_public))
@@ -225,6 +226,12 @@ async fn oidc_info(State(state): State<AppState>) -> Response {
         Some(name) => axum::Json(serde_json::json!({ "name": name })).into_response(),
         None => StatusCode::NOT_FOUND.into_response(),
     }
+}
+
+/// Tells the web player whether to offer account creation.
+async fn signup_info(State(state): State<AppState>) -> Response {
+    axum::Json(serde_json::json!({ "password": state.config.password_signup_enabled }))
+        .into_response()
 }
 
 /// Deep-links OAuth callback parameters (`code`, `state`, `error`) back into
